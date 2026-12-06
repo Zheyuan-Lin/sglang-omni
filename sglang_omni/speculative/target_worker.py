@@ -19,7 +19,10 @@ from sglang.srt.speculative.spec_info import SpeculativeAlgorithm
 from sglang_omni.model_runner.base import ModelRunner
 from sglang_omni.model_runner.model_worker import ModelWorker
 from sglang_omni.model_runner.sglang_model_runner import SGLModelRunner
-from sglang_omni.scheduling.types import SchedulerRequest
+from sglang_omni.scheduling.types import (
+    SchedulerRequest,
+    speculative_presence_penalty_of,
+)
 
 
 class SpeculativeTargetWorker:
@@ -106,6 +109,15 @@ class SpeculativeTargetWorker:
                         logits.view(len(requests), rows_per_request, -1),
                         forward_batch,
                         requests,
+                    )
+                    sampling_info = getattr(forward_batch, "sampling_info", None)
+                    accumulated = getattr(sampling_info, "acc_additive_penalties", None)
+                    print(
+                        "DEBUG presence stash="
+                        f"{[speculative_presence_penalty_of(request.data.req) for request in requests]}"
+                        " acc_additive_max="
+                        f"{None if accumulated is None else accumulated.abs().amax(dim=-1).tolist()}",
+                        flush=True,
                     )
                     if self.verify_applies_relaxed_penalty:
                         # note (wilsonzheng0327): repetition_penalty is SGLang's only scaling penalty and the rows

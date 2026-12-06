@@ -3308,6 +3308,8 @@ class OmniScheduler(Generic[RequestDataT]):
             self.model_runner.speculative_verify_takes_logits_hooks
             or self.model_runner.speculative_penalized_rows(batch.reqs)
             or self.model_runner.speculative_masks_min_p_of(batch.reqs)
+            # DO NOT MERGE: force publication so a run with the stash disabled still prints.
+            or self.model_runner.speculative_repetition_penalty_owner == "verify_logits"
         ):
             self.tp_worker.speculative_target_worker.verify_requests = (
                 self.build_sched_output(batch).requests
